@@ -10,6 +10,7 @@ public:
             price[products[i]] = prices[i];
         }
     }
+
     double getBill(vector<int> product, vector<int> amount) {
         cnt++;
         double bill = 0;
@@ -20,7 +21,6 @@ public:
             bill = bill * (100 - discount) / 100.0;
         }
         return bill;
-        
     }
 };
 
