@@ -16,7 +16,7 @@ public:
         }
         right[n] = m;
         j = m - 1;
-        for (int i = n - 1; i > 0; --i) {
+        for (int i = n - 1; i >= 0; --i) {
             while (j >= 0 && t[j] != s[i]) --j;
             if (j < 0) right[i] = -1;
             else {
