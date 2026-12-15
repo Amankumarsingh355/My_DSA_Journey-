@@ -23,7 +23,6 @@ public:
             }
             prev=cur;
         }
-
         return ans;
     }
 };
