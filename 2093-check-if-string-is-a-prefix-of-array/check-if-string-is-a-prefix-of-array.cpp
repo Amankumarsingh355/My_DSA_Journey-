@@ -1,13 +1,15 @@
 class Solution {
 public:
     bool isPrefixString(string s, vector<string>& words) {
-        size_t n = s.size(), i = 0;
-        for (std::string& w : words) {
-            if (w.size() > n - i) return false;
-            for (size_t ptr = 0; ptr < w.size(); ++ptr) {
-                if (s[i + ptr] != w[ptr]) return false;
+        int i = 0;
+        int n = s.length();
+        for (const string& w : words) {
+            int len = w.length();
+            if (i + len > n) return false;
+            for (int j = 0; j < len; j++) {
+                if (s[i + j] != w[j]) return false;
             }
-            i += w.size();
+            i += len;
             if (i == n) return true;
         }
         return false;
