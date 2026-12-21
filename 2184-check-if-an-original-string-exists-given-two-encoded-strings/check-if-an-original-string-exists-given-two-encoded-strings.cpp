@@ -1,40 +1,66 @@
 class Solution {
-    string a, b;
-    int n, m;
-    bitset<41 * 41 * 2000> seen;
+public:
+    map<tuple<int, int, int>, bool> dp;
 
-    bool dfs(int i, int j, int d) {  // d > 0: a is d hidden letters ahead of b
-        if (i == n && j == m) return d == 0;
-        int key = (i * 41 + j) * 2000 + d + 999;
-        if (seen[key]) return false;
-        seen[key] = true;
-        // only the side that is behind may read a number
-        if (d <= 0 && i < n && isdigit(a[i])) {
-            for (int k = i, v = 0; k < n && isdigit(a[k]); k++) {
-                v = v * 10 + a[k] - '0';
-                if (dfs(k + 1, j, d + v)) return true;
-            }
-            return false;
+    bool solve(int i, int j, int diff, string &s1, string &s2) {
+        int n = s1.size();
+        int m = s2.size();
+
+        if (i == n && j == m) {
+            return diff == 0;
         }
-        if (d >= 0 && j < m && isdigit(b[j])) {
-            for (int k = j, v = 0; k < m && isdigit(b[k]); k++) {
-                v = v * 10 + b[k] - '0';
-                if (dfs(i, k + 1, d - v)) return true;
-            }
-            return false;
+
+        auto key = make_tuple(i, j, diff);
+
+        if (dp.find(key) != dp.end()) {
+            return dp[key];
         }
-        if (d > 0) return j < m && dfs(i, j + 1, d - 1);
-        if (d < 0) return i < n && dfs(i + 1, j, d + 1);
-        return i < n && j < m && a[i] == b[j] && dfs(i + 1, j + 1, 0);
+
+        bool ans = false;
+        if (i < n && isdigit(s1[i])) {
+            int num = 0;
+
+            for (int k = i; k < n && k < i + 3 && isdigit(s1[k]); k++) {
+                num = num * 10 + (s1[k] - '0');
+
+                if (solve(k + 1, j, diff + num, s1, s2)) {
+                    ans = true;
+                    break;
+                }
+            }
+        }
+        // Process digits from s2
+        if (!ans && j < m && isdigit(s2[j])) {
+            int num = 0;
+
+            for (int k = j; k < m && k < j + 3 && isdigit(s2[k]); k++) {
+                num = num * 10 + (s2[k] - '0');
+
+                if (solve(i, k + 1, diff - num, s1, s2)) {
+                    ans = true;
+                    break;
+                }
+            }
+        }
+        // s1 has unmatched characters
+        if (!ans && diff > 0 && j < m && isalpha(s2[j])) {
+            ans = solve(i, j + 1, diff - 1, s1, s2);
+        }
+        // s2 has unmatched characters
+        if (!ans && diff < 0 && i < n && isalpha(s1[i])) {
+            ans = solve(i + 1, j, diff + 1, s1, s2);
+        }
+        // Both are balanced: match visible letters
+        if (!ans && diff == 0 && i < n && j < m &&
+            isalpha(s1[i]) && isalpha(s2[j]) && s1[i] == s2[j]) {
+            ans = solve(i + 1, j + 1, diff, s1, s2);
+        }
+
+        return dp[key] = ans;
     }
 
-public:
     bool possiblyEquals(string s1, string s2) {
-        a = s1;
-        b = s2;
-        n = a.size();
-        m = b.size();
-        seen.reset();
-        return dfs(0, 0, 0);
+        dp.clear();
+        return solve(0, 0, 0, s1, s2);
     }
 };
